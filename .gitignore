@@ -1,0 +1,11 @@
+# Rust build artifacts
+/target/
+
+# Packaged VSIX & compiled binary
+*.vsix
+extension/bin/
+
+# Node / OS
+node_modules/
+.DS_Store
+Thumbs.db

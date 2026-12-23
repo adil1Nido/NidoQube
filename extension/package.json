@@ -1,0 +1,77 @@
+{
+  "name": "scanforge",
+  "displayName": "ScanForge - Rust SonarQube Scanner & GitHub PR Checks",
+  "description": "Rust-powered local SonarQube auto-setup, code quality & security scanner, severity-highlighted reports, manual Git commits, and automated GitHub PR Raise, PR Checks & PR Conversation reporting.",
+  "version": "1.0.3",
+  "publisher": "SayyedMohammadAdil",
+  "author": {
+    "name": "Sayyed Mohammad Adil"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/adil1Nido/ScanForge.git"
+  },
+  "icon": "icon.png",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Linters",
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "sonarqube",
+    "rust",
+    "sast",
+    "security",
+    "code-quality",
+    "github",
+    "pull-request",
+    "pr-checks"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:scanforgeView"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "scanforge-container",
+          "title": "ScanForge",
+          "icon": "icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "scanforge-container": [
+        {
+          "type": "webview",
+          "id": "scanforgeView",
+          "name": "ScanForge"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "scanforge.openPanel",
+        "title": "ScanForge: Open Panel"
+      },
+      {
+        "command": "scanforge.runScan",
+        "title": "ScanForge: Run Local SonarQube Scan"
+      },
+      {
+        "command": "scanforge.autoSetup",
+        "title": "ScanForge: Auto-Setup Local SonarQube & Token"
+      },
+      {
+        "command": "scanforge.raisePr",
+        "title": "ScanForge: Raise PR / Send Report to PR Checks"
+      }
+    ]
+  }
+}
