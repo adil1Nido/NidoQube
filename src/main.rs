@@ -1,4 +1,4 @@
-//! ScanForge CLI entry point.
+//! NidoQube CLI entry point.
 //!
 //! Dispatches subcommands for local SonarQube health checks, Docker auto-setup,
 //! code scanning, Markdown/JSON report generation, manual Git commits, GitHub
@@ -17,15 +17,15 @@ use std::process;
 /// Prints CLI usage and supported subcommands to stdout.
 fn print_help() {
     println!(
-        "scanforge v1.0.3 - Local SonarQube Auto-Setup, Scanner, Git Report & PR Checks Engine (Rust)\n\n\
+        "nidoqube v1.0.3 - Local SonarQube Auto-Setup, Scanner, Git Report & PR Checks Engine (Rust)\n\n\
          USAGE:\n\
-           scanforge status [--url <url>] [--json]\n\
-           scanforge setup --project <name> [--url <url>] [--admin-user <u>] [--admin-pass <p>]\n\
-           scanforge scan --project <name> [--dir <path>] [--url <url>] [--token <tok>] [--sudo] [--json]\n\
-           scanforge commit --project <name> [--dir <path>] --message <msg> [--push] [--github-user <u>] [--github-token <t>]\n\
-           scanforge pr --project <name> [--dir <path>] [--base <branch>] [--title <title>] [--description <desc>] [--create-branch --branch-type <fix|feature|major> --ticket <NIT-*> --branch-slug <slug>] [--github-token <t>] [--json]\n\
-           scanforge comment --dir <path> [--pr <number>] [--project <name>] [--github-token <t>] [--json]\n\
-           scanforge config [--url <url>] [--token <tok>] [--project <name>] [--github-user <u>] [--github-token <t>] [--sudo-val <true|false>] [--show]\n"
+           nidoqube status [--url <url>] [--json]\n\
+           nidoqube setup --project <name> [--url <url>] [--admin-user <u>] [--admin-pass <p>]\n\
+           nidoqube scan --project <name> [--dir <path>] [--url <url>] [--token <tok>] [--sudo] [--json]\n\
+           nidoqube commit --project <name> [--dir <path>] --message <msg> [--push] [--github-user <u>] [--github-token <t>]\n\
+           nidoqube pr --project <name> [--dir <path>] [--base <branch>] [--title <title>] [--description <desc>] [--create-branch --branch-type <fix|feature|major> --ticket <NIT-*> --branch-slug <slug>] [--github-token <t>] [--json]\n\
+           nidoqube comment --dir <path> [--pr <number>] [--project <name>] [--github-token <t>] [--json]\n\
+           nidoqube config [--url <url>] [--token <tok>] [--project <name>] [--github-user <u>] [--github-token <t>] [--sudo-val <true|false>] [--show]\n"
     );
 }
 
@@ -119,7 +119,7 @@ fn main() {
                     }
                 }
                 Err(e) => {
-                    eprintln!("[scanforge] ERROR: {}", e);
+                    eprintln!("[nidoqube] ERROR: {}", e);
                     process::exit(1);
                 }
             }
@@ -128,10 +128,10 @@ fn main() {
             // Auto-setup if token is missing or server is offline
             let st = sonar::check_server_status(&cfg.sonar_url);
             if !st.reachable || cfg.sonar_token.trim().is_empty() {
-                println!("[scanforge] Server offline or token missing. Running auto-setup...");
+                println!("[nidoqube] Server offline or token missing. Running auto-setup...");
                 let project = cfg.project_key.clone();
                 if let Err(e) = sonar::auto_setup(&mut cfg, &project) {
-                    eprintln!("[scanforge] Auto-setup failed: {}", e);
+                    eprintln!("[nidoqube] Auto-setup failed: {}", e);
                     process::exit(1);
                 }
             }
@@ -139,7 +139,7 @@ fn main() {
             let ce_task_id = match sonar::run_scanner(&cfg, &workspace_dir) {
                 Ok(id) => id,
                 Err(e) => {
-                    eprintln!("[scanforge] Scan failed: {}", e);
+                    eprintln!("[nidoqube] Scan failed: {}", e);
                     process::exit(1);
                 }
             };
@@ -153,7 +153,7 @@ fn main() {
                         );
                     } else {
                         println!(
-                            "[scanforge] Quality Gate: {} | Bugs: {} | Vulnerabilities: {} | Code Smells: {} | Hotspots: {}",
+                            "[nidoqube] Quality Gate: {} | Bugs: {} | Vulnerabilities: {} | Code Smells: {} | Hotspots: {}",
                             full_report.quality_gate,
                             full_report.bugs,
                             full_report.vulnerabilities,
@@ -174,12 +174,12 @@ fn main() {
                         }
                         Ok(None) => {}
                         Err(e) => {
-                            println!("[scanforge] Auto PR Checks sync warning: {}", e);
+                            println!("[nidoqube] Auto PR Checks sync warning: {}", e);
                         }
                     }
                 }
                 Err(e) => {
-                    eprintln!("[scanforge] Report fetch warning: {}", e);
+                    eprintln!("[nidoqube] Report fetch warning: {}", e);
                     process::exit(1);
                 }
             }
@@ -196,10 +196,10 @@ fn main() {
                 push,
             ) {
                 Ok(out) => {
-                    println!("[scanforge] {}", out);
+                    println!("[nidoqube] {}", out);
                 }
                 Err(e) => {
-                    eprintln!("[scanforge] Commit error: {}", e);
+                    eprintln!("[nidoqube] Commit error: {}", e);
                     process::exit(1);
                 }
             }
@@ -238,13 +238,13 @@ fn main() {
                         );
                     } else {
                         println!(
-                            "[scanforge] PR #{}: {} | Checks: {}",
+                            "[nidoqube] PR #{}: {} | Checks: {}",
                             pr_res.pr_number, pr_res.pr_url, pr_res.checks_url
                         );
                     }
                 }
                 Err(e) => {
-                    eprintln!("[scanforge] PR error: {}", e);
+                    eprintln!("[nidoqube] PR error: {}", e);
                     process::exit(1);
                 }
             }
@@ -270,13 +270,13 @@ fn main() {
                         );
                     } else {
                         println!(
-                            "[scanforge] Published report to PR #{} Conversation: {}",
+                            "[nidoqube] Published report to PR #{} Conversation: {}",
                             res.pr_number, res.comment_url
                         );
                     }
                 }
                 Err(e) => {
-                    eprintln!("[scanforge] Conversation publish error: {}", e);
+                    eprintln!("[nidoqube] Conversation publish error: {}", e);
                     process::exit(1);
                 }
             }

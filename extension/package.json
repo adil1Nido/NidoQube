@@ -1,6 +1,6 @@
 {
-  "name": "scanforge",
-  "displayName": "ScanForge - Rust SonarQube Scanner & GitHub PR Checks",
+  "name": "nidoqube",
+  "displayName": "NidoQube - Rust SonarQube Scanner & GitHub PR Checks",
   "description": "Rust-powered local SonarQube auto-setup, code quality & security scanner, severity-highlighted reports, manual Git commits, and automated GitHub PR Raise, PR Checks & PR Conversation reporting.",
   "version": "1.0.3",
   "publisher": "SayyedMohammadAdil",
@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/adil1Nido/ScanForge.git"
+    "url": "https://github.com/adil1Nido/NidoQube.git"
   },
   "icon": "icon.png",
   "license": "SEE LICENSE IN LICENSE",
@@ -33,44 +33,44 @@
   ],
   "activationEvents": [
     "onStartupFinished",
-    "onView:scanforgeView"
+    "onView:nidoqubeView"
   ],
   "main": "./src/extension.js",
   "contributes": {
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "scanforge-container",
-          "title": "ScanForge",
+          "id": "nidoqube-container",
+          "title": "NidoQube",
           "icon": "icon.svg"
         }
       ]
     },
     "views": {
-      "scanforge-container": [
+      "nidoqube-container": [
         {
           "type": "webview",
-          "id": "scanforgeView",
-          "name": "ScanForge"
+          "id": "nidoqubeView",
+          "name": "NidoQube"
         }
       ]
     },
     "commands": [
       {
-        "command": "scanforge.openPanel",
-        "title": "ScanForge: Open Panel"
+        "command": "nidoqube.openPanel",
+        "title": "NidoQube: Open Panel"
       },
       {
-        "command": "scanforge.runScan",
-        "title": "ScanForge: Run Local SonarQube Scan"
+        "command": "nidoqube.runScan",
+        "title": "NidoQube: Run Local SonarQube Scan"
       },
       {
-        "command": "scanforge.autoSetup",
-        "title": "ScanForge: Auto-Setup Local SonarQube & Token"
+        "command": "nidoqube.autoSetup",
+        "title": "NidoQube: Auto-Setup Local SonarQube & Token"
       },
       {
-        "command": "scanforge.raisePr",
-        "title": "ScanForge: Raise PR / Send Report to PR Checks"
+        "command": "nidoqube.raisePr",
+        "title": "NidoQube: Raise PR / Send Report to PR Checks"
       }
     ]
   }

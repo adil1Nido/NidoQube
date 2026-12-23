@@ -105,13 +105,13 @@ pub fn commit_with_report(
 
         format!(
             "{}\n\n\
-            ================ SCANFORGE FULL REPORT ================\n\
+            ================ NIDOQUBE FULL REPORT ================\n\
             Project: {} | Quality Gate: {}\n\
             Bugs: {} ({}) | Vulnerabilities: {} ({}) | Code Smells: {} ({})\n\
             Security Hotspots: {} | Duplication: {}% | Coverage: {}% | NCLOC: {}\n\n\
             [HIGHLIGHTED ISSUES ({})]\n\
             {}{}\n\
-            Full Report File: scanforge-report.md\n\
+            Full Report File: nidoqube-report.md\n\
             Dashboard: {}\n\
             ======================================================",
             title,
@@ -227,7 +227,7 @@ fn load_report_markdown(workspace_dir: &Path, report: Option<&FullReport>) -> Re
     if let Some(r) = report {
         return Ok(render_markdown(r));
     }
-    for name in ["scanforge-report.md", "nidoqube-report.md", "goti-scanner-report.md"] {
+    for name in ["nidoqube-report.md", "nidoqube-report.md", "goti-scanner-report.md"] {
         let p = workspace_dir.join(name);
         if let Ok(content) = std::fs::read_to_string(&p) {
             if !content.trim().is_empty() {
@@ -300,7 +300,7 @@ pub fn publish_report_to_pr_conversation(
     };
 
     println!(
-        "[scanforge] Publishing full report ({} chars) to PR #{} Conversation...",
+        "[nidoqube] Publishing full report ({} chars) to PR #{} Conversation...",
         comment_body.len(),
         pr_number
     );
@@ -324,7 +324,7 @@ pub fn publish_report_to_pr_conversation(
         .unwrap_or_else(|| pr_url.clone());
 
     println!(
-        "[scanforge] Published full report to PR #{} Conversation: {}",
+        "[nidoqube] Published full report to PR #{} Conversation: {}",
         pr_number, html_url
     );
 
@@ -375,7 +375,7 @@ pub fn create_validated_branch(
     }
 
     let full_branch = format!("{}/{}/{}", btype, tkt, clean_slug);
-    println!("[scanforge] Creating & switching to branch '{}'...", full_branch);
+    println!("[nidoqube] Creating & switching to branch '{}'...", full_branch);
 
     let out = Command::new("git")
         .current_dir(workspace_dir)
@@ -455,7 +455,7 @@ pub fn raise_or_update_pr_checks(
             .unwrap_or("")
             .to_string();
         println!(
-            "[scanforge] Existing open PR #{} found ({}). Sending report to PR Checks & Conversation...",
+            "[nidoqube] Existing open PR #{} found ({}). Sending report to PR Checks & Conversation...",
             num, url
         );
         (num, url, true)
@@ -482,7 +482,7 @@ pub fn raise_or_update_pr_checks(
             "body": pr_body
         });
         println!(
-            "[scanforge] Raising new PR '{}' ({} -> {})...",
+            "[nidoqube] Raising new PR '{}' ({} -> {})...",
             title, branch, base
         );
         let (ccode, cbody) = github_api("POST", &create_url, &token, Some(&payload.to_string()))?;
@@ -500,7 +500,7 @@ pub fn raise_or_update_pr_checks(
             .and_then(|v| v.as_str())
             .unwrap_or("")
             .to_string();
-        println!("[scanforge] PR #{} created: {}", num, url);
+        println!("[nidoqube] PR #{} created: {}", num, url);
         (num, url, false)
     };
 
@@ -536,7 +536,7 @@ pub fn raise_or_update_pr_checks(
 
     let mut status_payload = serde_json::json!({
         "state": state,
-        "context": "ScanForge / SonarQube Scan",
+        "context": "NidoQube / SonarQube Scan",
         "description": desc
     });
     if let Some(t) = target_url {
@@ -552,12 +552,12 @@ pub fn raise_or_update_pr_checks(
     let status_posted = scode == 201;
     if status_posted {
         println!(
-            "[scanforge] Posted check status '{}' to PR #{} Checks tab (commit {})!",
+            "[nidoqube] Posted check status '{}' to PR #{} Checks tab (commit {})!",
             state, pr_number, &sha[..7.min(sha.len())]
         );
     } else {
         println!(
-            "[scanforge] Warning: could not post commit status (HTTP {}): {}",
+            "[nidoqube] Warning: could not post commit status (HTTP {}): {}",
             scode, sbody
         );
     }
@@ -574,19 +574,19 @@ pub fn raise_or_update_pr_checks(
             Ok((201, _)) => {
                 comment_posted = true;
                 println!(
-                    "[scanforge] Posted full SonarQube report content to PR #{} Conversation tab.",
+                    "[nidoqube] Posted full SonarQube report content to PR #{} Conversation tab.",
                     pr_number
                 );
             }
             Ok((cm_code, cm_body)) => {
                 println!(
-                    "[scanforge] Warning: could not post Conversation comment on PR #{} (HTTP {}): {}",
+                    "[nidoqube] Warning: could not post Conversation comment on PR #{} (HTTP {}): {}",
                     pr_number, cm_code, cm_body
                 );
             }
             Err(e) => {
                 println!(
-                    "[scanforge] Warning: failed to post Conversation comment on PR #{}: {}",
+                    "[nidoqube] Warning: failed to post Conversation comment on PR #{}: {}",
                     pr_number, e
                 );
             }
@@ -633,7 +633,7 @@ pub fn sync_existing_pr_checks(
     let token = match resolve_github_token(cfg) {
         Ok(t) => t,
         Err(_) => {
-            println!("[scanforge] Skipping auto PR Checks sync (no GitHub token configured).");
+            println!("[nidoqube] Skipping auto PR Checks sync (no GitHub token configured).");
             return Ok(None);
         }
     };
@@ -654,7 +654,7 @@ pub fn sync_existing_pr_checks(
         Some(p) => p,
         None => {
             println!(
-                "[scanforge] No open PR found for branch '{}'. Use 'Raise PR' to create one.",
+                "[nidoqube] No open PR found for branch '{}'. Use 'Raise PR' to create one.",
                 branch
             );
             return Ok(None);
@@ -675,7 +675,7 @@ pub fn sync_existing_pr_checks(
         .to_string();
 
     println!(
-        "[scanforge] Open PR #{} detected for branch '{}'! Auto-sending SonarQube report to PR Checks...",
+        "[nidoqube] Open PR #{} detected for branch '{}'! Auto-sending SonarQube report to PR Checks...",
         pr_number, branch
     );
 
@@ -703,7 +703,7 @@ pub fn sync_existing_pr_checks(
     );
     let mut status_payload = serde_json::json!({
         "state": state,
-        "context": "ScanForge / SonarQube Scan",
+        "context": "NidoQube / SonarQube Scan",
         "description": desc
     });
     if report.dashboard_url.starts_with("http://") || report.dashboard_url.starts_with("https://") {
@@ -730,18 +730,18 @@ pub fn sync_existing_pr_checks(
             Ok((201, _)) => {
                 comment_posted = true;
                 println!(
-                    "[scanforge] Posted full SonarQube report to PR #{} Conversation tab!",
+                    "[nidoqube] Posted full SonarQube report to PR #{} Conversation tab!",
                     pr_number
                 );
             }
             Ok((cm_code, cm_body)) => {
                 println!(
-                    "[scanforge] Warning: PR #{} Conversation comment failed (HTTP {}): {}",
+                    "[nidoqube] Warning: PR #{} Conversation comment failed (HTTP {}): {}",
                     pr_number, cm_code, cm_body
                 );
             }
             Err(e) => {
-                println!("[scanforge] Warning: PR #{} Conversation comment error: {}", pr_number, e);
+                println!("[nidoqube] Warning: PR #{} Conversation comment error: {}", pr_number, e);
             }
         }
     }
@@ -749,7 +749,7 @@ pub fn sync_existing_pr_checks(
     let checks_url = format!("{}/checks", pr_url.trim_end_matches('/'));
     if status_posted {
         println!(
-            "[scanforge] SonarQube check ('{}') added to PR #{} Checks tab: {}",
+            "[nidoqube] SonarQube check ('{}') added to PR #{} Checks tab: {}",
             state, pr_number, checks_url
         );
     }
@@ -786,7 +786,7 @@ fn github_api(
         "-H",
         "X-GitHub-Api-Version: 2022-11-28",
         "-H",
-        "User-Agent: ScanForge-Scanner",
+        "User-Agent: NidoQube-Scanner",
         "-w",
         "\n%{http_code}",
     ]);

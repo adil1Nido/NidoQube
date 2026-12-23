@@ -87,7 +87,7 @@ pub fn wait_for_ce_task(cfg: &GotiConfig, ce_task_id: &str) {
     let base = cfg.sonar_url.trim_end_matches('/');
     let url = format!("{}/api/ce/task?id={}", base, ce_task_id);
     println!(
-        "[scanforge] Waiting for SonarQube background analysis (task {})...",
+        "[nidoqube] Waiting for SonarQube background analysis (task {})...",
         ce_task_id
     );
     for _ in 0..45 {
@@ -100,11 +100,11 @@ pub fn wait_for_ce_task(cfg: &GotiConfig, ce_task_id: &str) {
                     .unwrap_or("");
                 match st {
                     "SUCCESS" => {
-                        println!("[scanforge] Background analysis finished!");
+                        println!("[nidoqube] Background analysis finished!");
                         return;
                     }
                     "FAILED" | "CANCELED" => {
-                        println!("[scanforge] Background analysis ended with status: {}", st);
+                        println!("[nidoqube] Background analysis ended with status: {}", st);
                         return;
                     }
                     _ => {}
@@ -113,7 +113,7 @@ pub fn wait_for_ce_task(cfg: &GotiConfig, ce_task_id: &str) {
         }
         thread::sleep(Duration::from_secs(2));
     }
-    println!("[scanforge] Continuing with latest available SonarQube data...");
+    println!("[nidoqube] Continuing with latest available SonarQube data...");
 }
 
 /// Converts SonarQube numeric rating strings (`1.0`..`5.0`) to letter grades (`A`..`E`).
@@ -282,7 +282,7 @@ pub fn fetch_and_write_report(
             .unwrap_or_else(|| "0".to_string())
     };
 
-    let md_path = workspace_dir.join("scanforge-report.md");
+    let md_path = workspace_dir.join("nidoqube-report.md");
     let report = FullReport {
         project_key: key.clone(),
         sonar_url: base.to_string(),
@@ -317,10 +317,10 @@ pub fn fetch_and_write_report(
 
     let md = render_markdown(&report);
     fs::write(&md_path, md)
-        .map_err(|e| format!("Failed to write scanforge-report.md: {}", e))?;
+        .map_err(|e| format!("Failed to write nidoqube-report.md: {}", e))?;
 
     println!(
-        "[scanforge] Full report saved to {}",
+        "[nidoqube] Full report saved to {}",
         md_path.display()
     );
 
@@ -365,7 +365,7 @@ pub fn render_markdown(r: &FullReport) -> String {
         .count();
 
     let mut out = String::new();
-    out.push_str("# ScanForge - Full SonarQube Report\n\n");
+    out.push_str("# NidoQube - Full SonarQube Report\n\n");
     out.push_str(&format!("- **Project**: `{}`\n", r.project_key));
     out.push_str(&format!("- **Quality Gate**: **{}**\n", qg_badge));
     out.push_str(&format!("- **Dashboard**: {}\n\n", r.dashboard_url));

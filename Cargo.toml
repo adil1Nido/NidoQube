@@ -1,8 +1,8 @@
 [package]
-name = "scanforge"
+name = "nidoqube"
 version = "1.0.3"
 edition = "2021"
-description = "ScanForge - Rust-powered local SonarQube auto-setup, code scanner, highlighted report generator, Git commit & GitHub PR Checks engine"
+description = "NidoQube - Rust-powered local SonarQube auto-setup, code scanner, highlighted report generator, Git commit & GitHub PR Checks engine"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

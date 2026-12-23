@@ -1,7 +1,7 @@
-//! Persistent user configuration management for ScanForge.
+//! Persistent user configuration management for NidoQube.
 //!
 //! Stores SonarQube connection details, auto-generated tokens, and optional
-//! GitHub credentials in `~/.scanforge/config.json` with `0600` permissions on Unix.
+//! GitHub credentials in `~/.nidoqube/config.json` with `0600` permissions on Unix.
 
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -43,12 +43,12 @@ impl Default for GotiConfig {
     }
 }
 
-/// Resolves the path to the user configuration JSON file (`~/.scanforge/config.json`).
+/// Resolves the path to the user configuration JSON file (`~/.nidoqube/config.json`).
 pub fn config_path() -> PathBuf {
     let home = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
         .unwrap_or_else(|_| ".".to_string());
-    PathBuf::from(home).join(".scanforge").join("config.json")
+    PathBuf::from(home).join(".nidoqube").join("config.json")
 }
 
 /// Loads persisted config from disk (migrating from `~/.goti-scanner/config.json` if present).

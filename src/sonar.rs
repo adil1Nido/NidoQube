@@ -110,25 +110,25 @@ pub fn auto_setup(cfg: &mut GotiConfig, project_key: &str) -> Result<String, Str
     cfg.project_key = sanitize_project_key(project_key);
     let base = cfg.sonar_url.trim_end_matches('/').to_string();
 
-    println!("[scanforge] Checking SonarQube server at {}...", base);
+    println!("[nidoqube] Checking SonarQube server at {}...", base);
     let mut st = check_server_status(&base);
 
     if !st.reachable {
         if base.contains("localhost") || base.contains("127.0.0.1") {
-            println!("[scanforge] Local SonarQube is offline. Attempting Docker auto-setup...");
+            println!("[nidoqube] Local SonarQube is offline. Attempting Docker auto-setup...");
             start_local_sonarqube_docker(&base)?;
-            println!("[scanforge] Waiting for SonarQube to become UP (this may take 30-90s on first boot)...");
+            println!("[nidoqube] Waiting for SonarQube to become UP (this may take 30-90s on first boot)...");
             let mut ready = false;
             for attempt in 1..=60 {
                 st = check_server_status(&base);
                 if st.reachable {
-                    println!("[scanforge] SonarQube is UP! (version: {})", st.version);
+                    println!("[nidoqube] SonarQube is UP! (version: {})", st.version);
                     ready = true;
                     break;
                 }
                 if attempt % 5 == 0 {
                     println!(
-                        "[scanforge] Still starting... status={} ({}/60)",
+                        "[nidoqube] Still starting... status={} ({}/60)",
                         st.status, attempt
                     );
                 }
@@ -148,7 +148,7 @@ pub fn auto_setup(cfg: &mut GotiConfig, project_key: &str) -> Result<String, Str
         }
     } else {
         println!(
-            "[scanforge] SonarQube is already UP at {} (version: {})",
+            "[nidoqube] SonarQube is already UP at {} (version: {})",
             base, st.version
         );
     }
@@ -158,7 +158,7 @@ pub fn auto_setup(cfg: &mut GotiConfig, project_key: &str) -> Result<String, Str
 
     // Create project (ignore error if it already exists)
     println!(
-        "[scanforge] Ensuring project '{}' exists in SonarQube...",
+        "[nidoqube] Ensuring project '{}' exists in SonarQube...",
         cfg.project_key
     );
     let create_url = format!("{}/api/projects/create", base);
@@ -171,7 +171,7 @@ pub fn auto_setup(cfg: &mut GotiConfig, project_key: &str) -> Result<String, Str
     );
 
     // Auto-generate token if not already present or always generate fresh goti token
-    println!("[scanforge] Auto-generating SonarQube token...");
+    println!("[nidoqube] Auto-generating SonarQube token...");
     let token_name = format!(
         "goti-scanner-{}-{}",
         cfg.project_key,
@@ -218,7 +218,7 @@ pub fn auto_setup(cfg: &mut GotiConfig, project_key: &str) -> Result<String, Str
     cfg.sonar_token = token.clone();
     let saved = save_config(cfg)?;
     println!(
-        "[scanforge] Setup complete! Token auto-generated and saved to {}",
+        "[nidoqube] Setup complete! Token auto-generated and saved to {}",
         saved.display()
     );
 
@@ -256,7 +256,7 @@ fn ensure_admin_credentials(cfg: &mut GotiConfig, base: &str) -> (String, String
                         ("password", new_pass),
                     ],
                 ) {
-                    println!("[scanforge] Updated default SonarQube admin password automatically.");
+                    println!("[nidoqube] Updated default SonarQube admin password automatically.");
                     cfg.sonar_admin_password = new_pass.to_string();
                     return (user, new_pass.to_string());
                 }
@@ -317,7 +317,7 @@ fn start_local_sonarqube_docker(base: &str) -> Result<(), String> {
 
     let existing = String::from_utf8_lossy(&inspect.stdout).trim().to_string();
     if existing == "goti-sonarqube" {
-        println!("[scanforge] Starting existing Docker container 'goti-sonarqube'...");
+        println!("[nidoqube] Starting existing Docker container 'goti-sonarqube'...");
         let start = Command::new("docker")
             .args(["start", "goti-sonarqube"])
             .output()
@@ -332,7 +332,7 @@ fn start_local_sonarqube_docker(base: &str) -> Result<(), String> {
     }
 
     println!(
-        "[scanforge] Pulling & starting sonarqube:community on port {}...",
+        "[nidoqube] Pulling & starting sonarqube:community on port {}...",
         port
     );
     let run = Command::new("docker")
@@ -388,14 +388,14 @@ pub fn run_scanner(cfg: &GotiConfig, workspace_dir: &Path) -> Result<Option<Stri
     let token_arg = format!("-Dsonar.token={}", cfg.sonar_token);
     let key_arg = format!("-Dsonar.projectKey={}", cfg.project_key);
 
-    // Use a user-owned working directory under ~/.scanforge/work/<project>
+    // Use a user-owned working directory under ~/.nidoqube/work/<project>
     // so an old root-owned `.scannerwork` in the repo never causes AccessDeniedException
     // and the project git workspace stays clean.
     let home = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
         .unwrap_or_else(|_| "/tmp".to_string());
     let work_dir = std::path::PathBuf::from(home)
-        .join(".scanforge")
+        .join(".nidoqube")
         .join("work")
         .join(&cfg.project_key);
     std::fs::create_dir_all(&work_dir)
@@ -411,7 +411,7 @@ pub fn run_scanner(cfg: &GotiConfig, workspace_dir: &Path) -> Result<Option<Stri
     };
 
     println!(
-        "[scanforge] Running scan with `{}` on project `{}` -> {}",
+        "[nidoqube] Running scan with `{}` on project `{}` -> {}",
         bin, cfg.project_key, base
     );
 

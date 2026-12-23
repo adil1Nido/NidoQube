@@ -1,8 +1,8 @@
 /**
- * ScanForge IDE Extension Host & Sidebar Webview Provider.
+ * NidoQube IDE Extension Host & Sidebar Webview Provider.
  *
  * Bridges VS Code / Antigravity / Cursor / Windsurf UI actions to the bundled
- * Rust `scanforge` binary for local SonarQube auto-setup, scanning, highlighted
+ * Rust `nidoqube` binary for local SonarQube auto-setup, scanning, highlighted
  * issue reporting, manual Git commits, GitHub PR creation, PR Checks status
  * sync, and PR Conversation report publishing.
  */
@@ -15,7 +15,7 @@ const { spawn, execFile } = require('child_process');
  * Resolve the bundled Rust `goti-scanner` binary.
  */
 function getBinaryPath(context) {
-  const exeName = process.platform === 'win32' ? 'scanforge.exe' : 'scanforge';
+  const exeName = process.platform === 'win32' ? 'nidoqube.exe' : 'nidoqube';
   const bundled = path.join(context.extensionPath, 'bin', exeName);
   if (fs.existsSync(bundled)) {
     return bundled;
@@ -176,7 +176,7 @@ class GotiScannerViewProvider {
       this.post({ type: 'log', text: `Config save error: ${res.error}\n` });
     } else {
       this.post({ type: 'log', text: `Configuration saved.\n` });
-      vscode.window.showInformationMessage('ScanForge: Settings saved.');
+      vscode.window.showInformationMessage('NidoQube: Settings saved.');
     }
   }
 
@@ -237,7 +237,7 @@ class GotiScannerViewProvider {
 
   async runAutoSetup(cfg) {
     if (!cfg.project_key || !cfg.project_key.trim()) {
-      vscode.window.showErrorMessage('ScanForge: Please enter a Project Name first.');
+      vscode.window.showErrorMessage('NidoQube: Please enter a Project Name first.');
       return;
     }
     this.post({ type: 'busy', busy: true, label: 'Setting up local SonarQube & auto-generating token...' });
@@ -256,20 +256,20 @@ class GotiScannerViewProvider {
     await this.checkStatus(cfg.sonar_url);
 
     if (ok) {
-      vscode.window.showInformationMessage('ScanForge: Local SonarQube & token ready!');
+      vscode.window.showInformationMessage('NidoQube: Local SonarQube & token ready!');
     } else {
-      vscode.window.showErrorMessage('ScanForge: Setup failed. Check the output log in Goti Scanner panel.');
+      vscode.window.showErrorMessage('NidoQube: Setup failed. Check the output log in Goti Scanner panel.');
     }
   }
 
   async runScan(cfg, autoCommit, commitMessage, push) {
     const ws = getWorkspacePath();
     if (!ws) {
-      vscode.window.showErrorMessage('ScanForge: Open a workspace folder first.');
+      vscode.window.showErrorMessage('NidoQube: Open a workspace folder first.');
       return;
     }
     if (!cfg.project_key || !cfg.project_key.trim()) {
-      vscode.window.showErrorMessage('ScanForge: Enter a Project Name first.');
+      vscode.window.showErrorMessage('NidoQube: Enter a Project Name first.');
       return;
     }
 
@@ -309,14 +309,14 @@ class GotiScannerViewProvider {
       await this.sendInitState(); // refresh auto-generated token if setup ran
       const prNote = prData ? ` | Sent to PR #${prData.pr_number} Checks!` : '';
       vscode.window.showInformationMessage(
-        `ScanForge: Scan complete! Quality Gate: ${reportData ? reportData.quality_gate : 'DONE'}${prNote}`
+        `NidoQube: Scan complete! Quality Gate: ${reportData ? reportData.quality_gate : 'DONE'}${prNote}`
       );
       if (autoCommit) {
         await this.runCommit(cfg, commitMessage, push);
         return;
       }
     } else {
-      vscode.window.showErrorMessage('ScanForge: Scan failed. Check logs in NidoQube panel.');
+      vscode.window.showErrorMessage('NidoQube: Scan failed. Check logs in NidoQube panel.');
     }
 
     this.post({ type: 'busy', busy: false });
@@ -325,7 +325,7 @@ class GotiScannerViewProvider {
   async runCommit(cfg, commitMessage, push) {
     const ws = getWorkspacePath();
     if (!ws) {
-      vscode.window.showErrorMessage('ScanForge: Open a workspace folder first.');
+      vscode.window.showErrorMessage('NidoQube: Open a workspace folder first.');
       return;
     }
     let finalMessage = (commitMessage || '').trim();
@@ -336,7 +336,7 @@ class GotiScannerViewProvider {
         ignoreFocusOut: true,
       });
       if (!prompted || !prompted.trim()) {
-        vscode.window.showWarningMessage('ScanForge: Commit cancelled — manual commit message is required.');
+        vscode.window.showWarningMessage('NidoQube: Commit cancelled — manual commit message is required.');
         this.post({ type: 'busy', busy: false });
         return;
       }
@@ -366,17 +366,17 @@ class GotiScannerViewProvider {
 
     if (ok) {
       vscode.window.showInformationMessage(
-        push ? 'ScanForge: Committed & pushed with full report!' : 'ScanForge: Committed with full report!'
+        push ? 'NidoQube: Committed & pushed with full report!' : 'NidoQube: Committed with full report!'
       );
     } else {
-      vscode.window.showErrorMessage('ScanForge: Git commit/push failed. Check logs.');
+      vscode.window.showErrorMessage('NidoQube: Git commit/push failed. Check logs.');
     }
   }
 
   async runRaisePr(cfg, prOpts) {
     const ws = getWorkspacePath();
     if (!ws) {
-      vscode.window.showErrorMessage('ScanForge: Open a workspace folder first.');
+      vscode.window.showErrorMessage('NidoQube: Open a workspace folder first.');
       return;
     }
 
@@ -384,11 +384,11 @@ class GotiScannerViewProvider {
       const tkt = (prOpts.ticket || '').trim().toUpperCase();
       const slug = (prOpts.branchSlug || '').trim();
       if (!tkt.startsWith('NIT-') || tkt.length <= 4) {
-        vscode.window.showErrorMessage('ScanForge: Second branch segment must start with NIT- (e.g. NIT-514).');
+        vscode.window.showErrorMessage('NidoQube: Second branch segment must start with NIT- (e.g. NIT-514).');
         return;
       }
       if (!slug) {
-        vscode.window.showErrorMessage('ScanForge: Enter a branch slug (3rd segment) for the new branch.');
+        vscode.window.showErrorMessage('NidoQube: Enter a branch slug (3rd segment) for the new branch.');
         return;
       }
     }
@@ -444,7 +444,7 @@ class GotiScannerViewProvider {
         ? `PR #${prResult.pr_number} already open — full report posted to Conversation & Checks!`
         : `Raised PR #${prResult.pr_number} (${prResult.branch} -> ${prResult.base}) with full report in Conversation & Checks!`;
       const picked = await vscode.window.showInformationMessage(
-        `ScanForge: ${actionText}`,
+        `NidoQube: ${actionText}`,
         'Open PR Checks',
         'Open Conversation'
       );
@@ -454,14 +454,14 @@ class GotiScannerViewProvider {
         vscode.env.openExternal(vscode.Uri.parse(prResult.pr_url));
       }
     } else {
-      vscode.window.showErrorMessage('ScanForge: PR raise / check update failed. Check logs.');
+      vscode.window.showErrorMessage('NidoQube: PR raise / check update failed. Check logs.');
     }
   }
 
   async runPublishConversation(cfg, prNumber) {
     const ws = getWorkspacePath();
     if (!ws) {
-      vscode.window.showErrorMessage('ScanForge: Open a workspace folder first.');
+      vscode.window.showErrorMessage('NidoQube: Open a workspace folder first.');
       return;
     }
     await this.saveConfig(cfg);
@@ -478,19 +478,19 @@ class GotiScannerViewProvider {
     this.post({ type: 'busy', busy: false });
 
     if (ok) {
-      vscode.window.showInformationMessage('ScanForge: Full report published to PR Conversation!');
+      vscode.window.showInformationMessage('NidoQube: Full report published to PR Conversation!');
     } else {
-      vscode.window.showErrorMessage('ScanForge: Failed to publish report to PR Conversation. Check logs.');
+      vscode.window.showErrorMessage('NidoQube: Failed to publish report to PR Conversation. Check logs.');
     }
   }
 
   async openReportFile() {
     const ws = getWorkspacePath();
     if (!ws) return;
-    const candidates = ['scanforge-report.md', 'nidoqube-report.md', 'goti-scanner-report.md'];
+    const candidates = ['nidoqube-report.md', 'nidoqube-report.md', 'goti-scanner-report.md'];
     const found = candidates.map((f) => path.join(ws, f)).find((p) => fs.existsSync(p));
     if (!found) {
-      vscode.window.showWarningMessage('No scanforge-report.md found yet. Run a scan first.');
+      vscode.window.showWarningMessage('No nidoqube-report.md found yet. Run a scan first.');
       return;
     }
     const doc = await vscode.workspace.openTextDocument(found);
@@ -517,7 +517,7 @@ class GotiScannerViewProvider {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ScanForge</title>
+<title>NidoQube</title>
 <style>
   body {
     font-family: var(--vscode-font-family);
@@ -667,7 +667,7 @@ class GotiScannerViewProvider {
 </head>
 <body>
   <h2>
-    <span>ScanForge</span>
+    <span>NidoQube</span>
     <span id="serverBadge" class="badge badge-warn">CHECKING...</span>
   </h2>
 
@@ -760,7 +760,7 @@ class GotiScannerViewProvider {
   <div class="card">
     <strong>Publish Report to PR Conversation</strong>
     <div style="font-size:11px; opacity:0.85; margin-top:4px;">
-      Directly posts the full <code>scanforge-report.md</code> content into your PR's <b>Conversation</b> tab.
+      Directly posts the full <code>nidoqube-report.md</code> content into your PR's <b>Conversation</b> tab.
     </div>
     <label for="convPrNum">PR Number (optional — leave blank to auto-detect open PR)</label>
     <input id="convPrNum" type="text" placeholder="e.g. 88 (or leave blank)" />
@@ -1053,23 +1053,23 @@ class GotiScannerViewProvider {
 function activate(context) {
   const provider = new GotiScannerViewProvider(context);
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('scanforgeView', provider, {
+    vscode.window.registerWebviewViewProvider('nidoqubeView', provider, {
       webviewOptions: { retainContextWhenHidden: true },
     })
   );
 
   context.subscriptions.push(
-    vscode.commands.registerCommand('scanforge.openPanel', () => {
-      vscode.commands.executeCommand('workbench.view.extension.scanforge-container');
+    vscode.commands.registerCommand('nidoqube.openPanel', () => {
+      vscode.commands.executeCommand('workbench.view.extension.nidoqube-container');
     }),
-    vscode.commands.registerCommand('scanforge.runScan', () => {
-      vscode.commands.executeCommand('workbench.view.extension.scanforge-container');
+    vscode.commands.registerCommand('nidoqube.runScan', () => {
+      vscode.commands.executeCommand('workbench.view.extension.nidoqube-container');
     }),
-    vscode.commands.registerCommand('scanforge.autoSetup', () => {
-      vscode.commands.executeCommand('workbench.view.extension.scanforge-container');
+    vscode.commands.registerCommand('nidoqube.autoSetup', () => {
+      vscode.commands.executeCommand('workbench.view.extension.nidoqube-container');
     }),
-    vscode.commands.registerCommand('scanforge.raisePr', () => {
-      vscode.commands.executeCommand('workbench.view.extension.scanforge-container');
+    vscode.commands.registerCommand('nidoqube.raisePr', () => {
+      vscode.commands.executeCommand('workbench.view.extension.nidoqube-container');
     })
   );
 }
